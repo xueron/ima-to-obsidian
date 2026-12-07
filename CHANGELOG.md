@@ -2,6 +2,21 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.0] - 2026-12-07
+
+面向 Obsidian 社区插件的首个正式发布。功能与下节的 0.1.0 相同，主要变更是标识符：
+
+### 变更
+
+- 插件 ID 由 `ima-to-obsidian` 改为 `ima-notes-sync`，名称由 `IMA to Obsidian` 改为
+  `IMA Notes Sync`。旧标识含 "obsidian" 字样，违反 Obsidian manifest 规范而无法提交社区，
+  详见 [manifest 文档](https://docs.obsidian.md/manifest)。
+- 描述改为英文、动词开头、以句号结尾，便于在社区目录中展示。
+- 补全 `authorUrl`。
+
+> 从 0.1.0 升级：把 `.obsidian/plugins/ima-to-obsidian/` 目录连同其中的 `data.json`
+> 与 `sync-state.json` 一起重命名为 `ima-notes-sync`，即可保留原有凭据与去重状态。
+
 ## [0.1.0] - 2026-12-07
 
 首个可用版本。针对 `ima-sync` 暴露的三个问题重写实现。
