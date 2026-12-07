@@ -77,7 +77,7 @@ export class SyncReportModal extends Modal {
 			for (const item of this.result.failures) {
 				const row = list.createDiv({ cls: 'ima-sync-report-row is-failed' });
 				row.createEl('strong', { text: item.title });
-				row.createEl('span', { cls: 'ima-sync-report-folder', text: ` · ${item.folderName}` });
+				row.createSpan({ cls: 'ima-sync-report-folder', text: ` · ${item.folderName}` });
 				row.createDiv({ cls: 'ima-sync-report-reason', text: item.reason ?? '未知原因' });
 			}
 		}
@@ -88,7 +88,7 @@ export class SyncReportModal extends Modal {
 			for (const item of this.result.skips) {
 				const row = list.createDiv({ cls: 'ima-sync-report-row is-skipped' });
 				row.createEl('strong', { text: item.title });
-				row.createEl('span', { cls: 'ima-sync-report-folder', text: ` · ${item.folderName}` });
+				row.createSpan({ cls: 'ima-sync-report-folder', text: ` · ${item.folderName}` });
 				row.createDiv({ cls: 'ima-sync-report-reason', text: item.reason ?? '已跳过' });
 			}
 		}

@@ -6,6 +6,7 @@
 	align-items: center;
 	gap: 4px;
 	max-width: 340px;
+	cursor: pointer;
 }
 
 .ima-sync-status-icon {

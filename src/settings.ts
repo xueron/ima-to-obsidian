@@ -54,8 +54,6 @@ export interface ImaSyncSettings {
 	/** 各笔记本的勾选状态 */
 	folders: Record<string, FolderSelection>;
 
-	/** 界面语言 */
-	uiLanguage: 'zh' | 'en';
 	/** 调试日志 */
 	debugLog: boolean;
 }
@@ -109,7 +107,6 @@ export const DEFAULT_SETTINGS: ImaSyncSettings = {
 
 	folders: {},
 
-	uiLanguage: 'zh',
 	debugLog: false,
 };
 

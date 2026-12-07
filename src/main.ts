@@ -321,8 +321,7 @@ export default class ImaSyncPlugin extends Plugin {
 
 	debug(message: string): void {
 		if (this.settings.debugLog) {
-			// eslint-disable-next-line no-console
-			console.log(`[ima-notes-sync] ${message}`);
+			console.debug(`[ima-notes-sync] ${message}`);
 		}
 	}
 

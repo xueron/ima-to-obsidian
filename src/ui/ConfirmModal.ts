@@ -24,7 +24,7 @@ export class ConfirmModal extends Modal {
 			.addButton((btn) =>
 				btn
 					.setButtonText('确定')
-					.setWarning()
+					.setDestructive()
 					.onClick(async () => {
 						this.close();
 						await this.onConfirm();

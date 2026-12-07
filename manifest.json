@@ -1,8 +1,8 @@
 {
   "id": "ima-notes-sync",
   "name": "IMA Notes Sync",
-  "version": "1.0.0",
-  "minAppVersion": "1.4.0",
+  "version": "1.0.1",
+  "minAppVersion": "1.13.0",
   "description": "Sync IMA notes into your vault, with one folder per notebook, stable deduplication, local images, and live progress.",
   "author": "nishurong",
   "authorUrl": "https://github.com/xueron",

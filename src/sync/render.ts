@@ -79,7 +79,6 @@ const escapeInlineHash = (body: string): string => {
 /** 生成完整文件内容 */
 export function renderNote(input: RenderInput): string {
 	const { note, body } = input;
-	const created = toIsoDate(note.create_time);
 	const modified = toIsoDate(note.modify_time);
 	const createdDay = toDateOnly(note.create_time);
 	const folderName = note.note_ext_info?.folder_name ?? '';

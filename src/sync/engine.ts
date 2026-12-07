@@ -496,7 +496,8 @@ export class SyncEngine {
 			}
 			try {
 				if (mode === 'delete') {
-					await this.app().vault.delete(file);
+					// 交给 Obsidian 的回收站逻辑，尊重用户「删除文件」偏好设置
+					await this.app().fileManager.trashFile(file);
 					delete this.opts.state.notes[noteId];
 				} else if (mode === 'mark-deleted') {
 					const content = await this.app().vault.read(file);

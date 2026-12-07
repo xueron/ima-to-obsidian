@@ -24,7 +24,6 @@ export class StatusBarIndicator {
 			return;
 		}
 		this.el.addClass('ima-sync-status');
-		this.el.style.cursor = 'pointer';
 		this.el.setAttribute('aria-label', 'IMA 同步');
 		this.el.addEventListener('click', () => onActivate());
 		this.renderIdle('IMA 未同步');
