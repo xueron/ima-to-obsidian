@@ -2,9 +2,67 @@
 
 把 IMA（腾讯 ima.copilot）的笔记同步进 Obsidian。
 
-这个插件是对旧版 `ima-sync` 的重写，起因是旧版有三个难以忽视的问题：同步状态完全不可见、笔记会被重复同步、同步回来不区分笔记本。本项目的设计目标就是把这三件事做对。
-
 [![GitHub](https://img.shields.io/badge/GitHub-xueron%2Fima--to--obsidian-blue)](https://github.com/xueron/ima-to-obsidian)
+
+---
+
+## English
+
+An Obsidian plugin that syncs notes from IMA (Tencent's ima.copilot) into your vault.
+
+It is a rewrite of the older `ima-sync` plugin, which had three problems that made it
+hard to live with: sync status was completely invisible, notes were duplicated on every
+run, and everything landed in one flat folder with no notebook structure. This project
+exists to fix exactly those three things.
+
+**What it does**
+
+- **Live status** — a persistent status-bar entry shows phase, progress, the note being
+  processed and its notebook, with a summary modal listing every failure and its reason.
+- **Idempotent sync** — each note always resolves to the same vault path. A persisted
+  state table remembers the exact path, with the `ima_note_id` frontmatter field as a
+  fallback identity when the state file is lost. File names never carry timestamps or IDs.
+- **Per-notebook folders** — notes land in `IMA/Notes/<notebook>/<title>.md`, with
+  uncategorised notes in their own folder. Can be turned off to flatten everything.
+- **Local images** — remote image URLs are re-signed through the IMA media API, downloaded
+  into the attachments folder and rewritten as wikilinks, so links never expire.
+- **Incremental and interruptible** — unchanged notes are skipped before spending the
+  expensive content API quota, and a sync can be cancelled at any time without losing progress.
+- **Rate-limit circuit breaker** — three consecutive throttled notes abort the run instead
+  of burning the daily quota.
+
+**Install**
+
+Requires Obsidian 1.13.0 or later (the plugin uses the declarative settings API).
+
+The simplest way is to take `main.js`, `manifest.json` and `styles.css` from the
+[latest release](https://github.com/xueron/ima-to-obsidian/releases) and drop them into
+`<your-vault>/.obsidian/plugins/ima-notes-sync/`, then enable **IMA Notes Sync** under
+**Settings → Community plugins**. Restart Obsidian afterwards — the plugin list is read at startup.
+
+To build from source instead:
+
+```bash
+git clone https://github.com/xueron/ima-to-obsidian.git
+cd ima-to-obsidian
+pnpm install          # pnpm 12+; esbuild's install script is pre-approved in pnpm-workspace.yaml
+pnpm build
+```
+
+Get a Client ID and API Key from `https://ima.qq.com/agent-interface`, paste them into
+**Settings → IMA Notes Sync**, then click **Test** to verify and load the notebook list.
+
+**Development**
+
+```bash
+pnpm dev        # watch build
+pnpm typecheck  # tsc --noEmit
+pnpm test       # 18 test cases over engine, rate limiting and plugin wiring
+pnpm build      # production build
+```
+
+The rest of this document is in Chinese and covers design decisions, configuration and
+troubleshooting in more detail.
 
 ---
 
@@ -29,16 +87,12 @@
 
 ## 安装
 
-### 手动安装（当前推荐）
+**要求：Obsidian 1.13.0 或更高版本**（设置页用了声明式设置 API）。
 
-```bash
-git clone https://github.com/xueron/ima-to-obsidian.git
-cd ima-to-obsidian
-pnpm install
-pnpm build
-```
+### 从 Release 安装（最省事）
 
-把 `main.js`、`manifest.json`、`styles.css` 三个文件复制到：
+到 [Releases](https://github.com/xueron/ima-to-obsidian/releases) 下载最新一版的
+`main.js`、`manifest.json`、`styles.css`，放进：
 
 ```
 <你的 vault>/.obsidian/plugins/ima-notes-sync/
@@ -47,6 +101,19 @@ pnpm build
 然后在 Obsidian 的 **设置 → 第三方插件** 中启用「IMA Notes Sync」。
 
 > Obsidian 的插件列表在启动时读取，装好后需要重启 Obsidian 才能看到。
+> 仓库里**不提交 `main.js`**——源码仓库只放源码，构建产物走 Release 资产，这样 diff 里不会出现几万行的 bundle。
+
+### 从源码构建
+
+```bash
+git clone https://github.com/xueron/ima-to-obsidian.git
+cd ima-to-obsidian
+pnpm install   # 需要 pnpm 12+；esbuild 的安装脚本已在 pnpm-workspace.yaml 里预批准
+pnpm build
+```
+
+`pnpm build` 会先跑 `tsc --noEmit` 再做生产打包，产出 `main.js`。把 `main.js`、`manifest.json`、
+`styles.css` 三个文件按上面的路径复制过去即可。
 
 ### 配置凭据
 
@@ -144,6 +211,13 @@ ima_synced_at: 2026-12-07T10:02:11.000Z
 
 **换电脑后所有笔记都变「新建」？**
 `sync-state.json` 在插件目录下，不随 vault 同步时就会丢失。此时插件会回退读 `ima_note_id` 找回身份，只要这个字段在，仍不会产生副本。
+
+**在 IMA 里把笔记挪到另一个笔记本，同步后旧目录还留着一份？**
+已知限制。状态表记录的路径一旦不在新目录下，插件会把它当成「换目录」并在新目录重建，旧位置的文件不会自动迁移。
+目前需要手动删掉旧目录里那一份，或者把云端笔记挪回去。彻底修复要加「跨目录迁移」逻辑：识别到同 `ima_note_id` 的文件出现在别的目录时，用 `vault.rename` 搬过去而不是新建。已在待办里。
+
+**设置改了，页面上的值没立刻变？**
+声明式设置 API 在 `setControlValue` 之后自己重渲染一次。看到值回弹是渲染时序问题，实际已经写进 `data.json` 生效了。重开设置页或重启 Obsidian 即可确认。
 
 **移动端状态栏看不到进度？**
 Obsidian 移动端没有状态栏，插件在移动端会自动跳过状态栏渲染，同步功能本身正常。

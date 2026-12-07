@@ -2,6 +2,38 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.1] - 2026-12-07
+
+面向 Obsidian 社区插件审核的修正版。功能无变化，只处理规范问题。
+
+### 变更
+
+- **设置页改用声明式 API**：`ImaSettingTab` 从 `display()` 改为 `getSettingDefinitions()`，
+  设置项因此可以进 Obsidian 的全局设置搜索。`manifest.json` 的 `minAppVersion` 相应由
+  `1.4.0` 提到 `1.13.0`。控制项的值经 `getControlValue` / `setControlValue` 读写，
+  密码框与按钮继续用 `render` 兜底。注意 `setControlValue` 之后不能手动调 `update()`，
+  否则会与框架自身的重渲染叠加成递归。
+- 移除未使用的 `uiLanguage` 字段（声明式设置页没有实现语言切换，字段留着只会误导）。
+- `ConfirmModal` 的 `.setWarning()` 改为 `.setDestructive()`，符合 1.13 的按钮语义。
+- 状态栏的 `cursor: pointer` 从内联样式移进 `styles.css`；`SvgSpan` 等元素改用
+  `createSpan()` 等 Obsidian DOM 助手，不再用 `createEl('span')`。
+- `vault.delete()` 改为 `fileManager.trashFile()`，遵循用户配置的删除行为
+  （移到系统废纸篓 / Obsidian 回收站）。
+- 移除未使用的 `builtin-modules` 依赖，构建脚本改用 `node:module` 的 `builtinModules`。
+- `main.js` 不再入库，改为 `.gitignore` + Release 资产。仓库里只保留源码，
+  diff 中不再出现几万行 bundle。安装文档相应拆成「从 Release 安装」与「从源码构建」两档。
+- **修复 `pnpm install` 失败**：pnpm 12 默认不执行依赖的安装脚本，直接以
+  `ERR_PNPM_IGNORED_BUILDS` 退出，而 esbuild 必须跑安装脚本才有二进制。`pnpm-workspace.yaml`
+  里加了 `allowBuilds: { esbuild: true }`（pnpm 12 的写法），并保留 `onlyBuiltDependencies`
+  以兼容 pnpm 9/10。之前只有 `onlyBuiltDependencies`，在新版 pnpm 上装不动。
+- `package.json` 补齐 `author`、`repository`、`homepage`、`bugs` 元数据。
+
+### 修复
+
+- README 增加英文段说明与 Release 安装路径，满足社区插件的英文描述要求。
+- `docs/architecture.md` 里「为什么设置页不用声明式 API」一节已与新实现对齐；
+  同时补上 `SettingGroupItem` 的类型约束（`items` 用 `SettingDefinitionItem[]` 会 TS2322）。
+
 ## [1.0.0] - 2026-12-07
 
 面向 Obsidian 社区插件的首个正式发布。功能与下节的 0.1.0 相同，主要变更是标识符：

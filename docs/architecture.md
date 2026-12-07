@@ -84,11 +84,28 @@ src/
 
 分这两种是因为用户想知道「是我打断的」还是「被限频挡住的」，后续该做什么完全不同。
 
-## 为什么设置页不用声明式 API
+## 设置页走声明式 API
 
-Obsidian 1.13 引入了 `getSettingDefinitions()`，返回声明式定义后框架自动渲染并索引到全局设置搜索。但它的 `setControlValue` 在 Promise resolve 后会**自动重新渲染整个定义树**，如果控件内部再用 `render` 命令式地维护动态列表（比如笔记本勾选列表），两者叠加会递归重建，表现为设置页卡死。
+Obsidian 1.13 引入了 `getSettingDefinitions()`：返回非空定义数组后，框架自己渲染并把这些项索引进**全局设置搜索**。所以 `manifest.json` 的 `minAppVersion` 提到 `1.13.0`，`ImaSettingTab` 里没有 `display()`。
 
-本项目有动态的笔记本列表和需要即时生效的语言依赖，所以选择经典 `display()` 命令式渲染。代价是设置项不进全局搜索，取舍上更偏向稳定。
+`src/ui/ImaSettingTab.ts` 的四组定义：
+
+| 组 | 内容 | 渲染方式 |
+| --- | --- | --- |
+| `authGroup()` | Client ID、API Key、测试连接 | 前两项 `control`，密码框与按钮用 `render` |
+| `syncGroup()` | 根目录、分目录、未分类、图片、跳过、删除策略、间隔、启动同步 | 全部 `control` |
+| `folderGroup()` | 笔记本勾选列表 | `control: toggle`，key 加 `folder:` 前缀 |
+| `maintenanceGroup()` | 立即同步、重置状态、调试日志 | 按钮用 `render` |
+
+值通过类方法读写：`getControlValue(key)` / `setControlValue(key, value)`。笔记本行不在 `ImaSyncSettings` 顶层字段上，所以 key 用 `folder:<folderId>` 前缀区分，读写时转到 `settings.folders[folderId].enabled`，避免和真实字段名撞车。
+
+**唯一的坑**：`setControlValue` 的 Promise resolve 后，框架会**自己重渲染整个定义树并刷新 `visible`/`disabled`**。因此回调里绝不能再调 `this.update()` 或 `refreshDomState()`——两者叠加会递归重建，表现为设置页卡死。这是踩过之后写进代码注释的约束。
+
+需要重建定义的只有一处例外：「刷新笔记本列表」按钮点完后列表项数量变了，这时候必须 `this.update()`，因为那是**结构变化**而不是**值变化**。
+
+`render` 行的类型是 `(setting: Setting, group: SettingGroup) => void | (() => void)`，写单参箭头函数可通过类型检查。
+
+`folderGroup()` 的 `items` 必须声明成 `SettingGroupItem[]`。写成 `SettingDefinitionItem[]` 会 TS2322 报错——group 的 items 是 `SettingGroupItem` 的子集，反过来不成立。
 
 ## 移动端
 
