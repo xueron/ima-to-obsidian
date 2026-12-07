@@ -92,8 +92,14 @@ export class ImaSettingTab extends PluginSettingTab {
 				const parsed = Number(value);
 				return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
 			}
-			case 'syncDeleteMode':
-				return String(value) as SyncDeleteMode;
+			case 'syncDeleteMode': {
+				// 下拉框给的是字符串，收窄成受支持的取值；未知值回落到最保守的 keep，
+				// 避免上游改了 options 之后这里静默写入一个引擎不认识的模式。
+				const mode = String(value);
+				const picked: SyncDeleteMode =
+					mode === 'delete' || mode === 'mark-deleted' ? mode : 'keep';
+				return picked;
+			}
 			default:
 				// toggle 给的就是 boolean，其余原样写入
 				return value;

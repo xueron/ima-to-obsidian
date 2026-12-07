@@ -1,0 +1,107 @@
+name: Release
+
+# 打 tag 即发版：tag 名必须与 manifest.json 的 version 一致（Obsidian 的社区插件
+# 列表按这个 tag 找资产，对不上就装不了）。加 v 前缀也认。
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要发版的 tag（必须已存在于仓库）'
+        required: true
+
+# 顶层只读，发版作业单独提权。
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # 建 Release、传资产
+      id-token: write      # attestation 用的 OIDC 身份
+      attestations: write  # 写入构建溯源
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.23.0
+          run_install: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      # tag 与 manifest 对不上时直接失败——发出去也装不上，不如不发
+      - name: Check tag matches manifest version
+        env:
+          REF_NAME: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./manifest.json').version")
+          tag="${REF_NAME#v}"
+          echo "tag=$tag  manifest=$version"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::tag 与 manifest.json 的 version 不一致，拒绝发版"
+            exit 1
+          fi
+
+      # 关键一步：证明这三个文件确实由本仓库这次 commit 构建而来。
+      # 任何人可用 `gh attestation verify main.js --repo <owner>/<repo>` 自证。
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+
+      # softprops 会把 with 里没指定的其它文件留在 tag 里（这里没有），
+      # 并直接把这几个文件作为资产上传，不再需要额外的 gh release upload。
+      - name: Create release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: ${{ inputs.tag || github.ref_name }}
+          files: |
+            main.js
+            manifest.json
+            styles.css
+          draft: false
+          prerelease: false
+          generate_release_notes: false
+          body: |
+            变更见 [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/${{ inputs.tag || github.ref_name }}/CHANGELOG.md)。
+
+            ### 安装
+
+            1. 确认 Obsidian 版本不低于 `manifest.json` 里的 `minAppVersion`；
+            2. 把 `main.js`、`manifest.json`、`styles.css` 放进 `<vault>/.obsidian/plugins/ima-notes-sync/`；
+            3. 重启 Obsidian，在「第三方插件」里启用。
+
+            仓库里不提交 `main.js`，本 Release 的三个资产都由本次 git tag 对应的源码构建。
+
+            ### 校验构建来源
+
+            ```bash
+            gh attestation verify main.js --repo ${{ github.repository }}
+            ```

@@ -1,0 +1,69 @@
+name: CI
+
+# 只在 PR 与 main 上跑类型检查 + 测试；发版走 release.yml。
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+  workflow_dispatch:
+
+# 默认只读，发版作业在 release.yml 里单独提权。
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # 顺序不能颠倒：setup-node 的 cache: pnpm 需要先能找到 pnpm 可执行文件，
+      # 否则会以 "Unable to locate executable file: pnpm" 失败。
+      # 版本写在这里，是仓库里唯一定义 pnpm 版本的地方——不用 package.json 的
+      # packageManager 字段，那会让 pnpm 12 把 pnpm 自身写进 lockfile，凭空多 177 行。
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.23.0
+          run_install: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      # 能不能打包也是契约的一部分：tsc 过得去不代表 esbuild 打得出来
+      - name: Build
+        run: pnpm build
+
+      # 构建产物不入库，所以这里顺手核对它确实是个可加载的 bundle。
+      - name: Sanity check the bundle
+        run: |
+          set -euo pipefail
+          test -f main.js
+          head -c 200 main.js | grep -q "GENERATED/BUNDLED FILE BY ESBUILD"
+          if grep -q "sourceMappingURL" main.js; then
+            echo "main.js 里还留着 sourceMappingURL，生产构建不该有" >&2
+            exit 1
+          fi
+          wc -c main.js

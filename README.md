@@ -3,6 +3,9 @@
 把 IMA（腾讯 ima.copilot）的笔记同步进 Obsidian。
 
 [![GitHub](https://img.shields.io/badge/GitHub-xueron%2Fima--to--obsidian-blue)](https://github.com/xueron/ima-to-obsidian)
+[![CI](https://github.com/xueron/ima-to-obsidian/actions/workflows/ci.yml/badge.svg)](https://github.com/xueron/ima-to-obsidian/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/xueron/ima-to-obsidian?label=release)](https://github.com/xueron/ima-to-obsidian/releases/latest)
+[![License](https://img.shields.io/github/license/xueron/ima-to-obsidian)](LICENSE)
 
 ---
 
@@ -102,6 +105,7 @@ troubleshooting in more detail.
 
 > Obsidian 的插件列表在启动时读取，装好后需要重启 Obsidian 才能看到。
 > 仓库里**不提交 `main.js`**——源码仓库只放源码，构建产物走 Release 资产，这样 diff 里不会出现几万行的 bundle。
+> 每个 Release 的三个资产都附带**构建溯源证明**，可用 `gh attestation verify main.js --repo xueron/ima-to-obsidian` 校验它们确实由本仓库的 tag 构建而来，详见[发版流程](#发版流程)。
 
 ### 从源码构建
 
@@ -250,6 +254,36 @@ tests/plugin.e2e.test.ts  加载插件 / 完整一轮 / 跨重启 / 缺凭据 / 
 - [同步设计](docs/sync-design.md) — 去重与分目录的具体判定逻辑
 - [IMA API 实测笔记](docs/ima-api-notes.md) — 接口行为、错误码、坑
 - [排错指南](docs/troubleshooting.md)
+
+## 发版流程
+
+发版由 GitHub Actions 完成，产物不经过本地机器，因此可以验证来源。
+
+1. 改 `manifest.json` 的 `version`，在 `CHANGELOG.md` 顶部加一节；
+2. 提交后打同名 tag（带不带 `v` 都行）：
+
+   ```bash
+   git tag -a 1.0.1 -m "1.0.1"
+   git push origin 1.0.1
+   ```
+
+3. [`.github/workflows/release.yml`](.github/workflows/release.yml) 会跑类型检查、测试、构建，
+   核对 tag 与 `manifest.json` 的 `version` 是否一致（不一致直接失败），
+   给三个资产签署构建溯源，再发布 Release。
+
+发出来的资产任何人都能校验：
+
+```bash
+gh attestation verify main.js --repo xueron/ima-to-obsidian
+gh attestation verify styles.css --repo xueron/ima-to-obsidian
+```
+
+三个资产整齐地一起签署，`manifest.json` 虽然是纯文本、没有构建过程，也一并附上，
+说明它出自哪个 commit。
+
+日常提交由 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 校验：`pnpm install --frozen-lockfile`
+→ `typecheck` → `test` → `build`，外加一条确认产物确实是压缩过的 bundle（无 `sourceMappingURL`
+残留）的检查。
 
 ## 许可
 

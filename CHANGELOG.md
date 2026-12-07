@@ -2,6 +2,30 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.2] - 2026-12-07
+
+回应社区插件审核意见，并把发版搬到 CI。功能无变化。
+
+### 新增
+
+- **构建溯源**：新增 `.github/workflows/release.yml`，打 tag 即发版。工作流跑完类型检查与
+  测试后，用 `actions/attest-build-provenance` 为三个资产签署构建溯源证明，
+  任何人都可以 `gh attestation verify main.js --repo xueron/ima-to-obsidian` 确认资产确实
+  由该 tag 的源码构建，而不是手工塞进 Release 的文件。同时校验 tag 与 `manifest.json`
+  的 `version` 一致，不一致直接失败。
+- **CI**：新增 `.github/workflows/ci.yml`，`push`/`pull_request` 上跑
+  `pnpm install --frozen-lockfile` → `typecheck` → `test` → `build`，并核对产物是压缩过的
+  bundle（无 `sourceMappingURL` 残留）。
+- 工作流里显式钉住 `pnpm@12.23.0`。没有改用 `package.json` 的 `packageManager` 字段——
+  那会让 pnpm 12 把 pnpm 自身当作依赖写进 `pnpm-lock.yaml`，凭空多出 177 行。
+
+### 修复
+
+- `ImaSettingTab.normalizeControlValue` 的 `syncDeleteMode` 分支：`String(value) as SyncDeleteMode`
+  的断言是多余的（`String()` 的返回值 TypeScript 本来就接受），且会把下拉框以外的任意
+  字符串直接写进设置。改为显式收窄到 `'delete' | 'mark-deleted' | 'keep'`，未知值回落到最
+  保守的 `keep`，避免引擎收到不认识的模式。
+
 ## [1.0.1] - 2026-12-07
 
 面向 Obsidian 社区插件审核的修正版。功能无变化，只处理规范问题。
