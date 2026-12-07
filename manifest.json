@@ -1,0 +1,10 @@
+{
+  "id": "ima-to-obsidian",
+  "name": "IMA to Obsidian",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "把 IMA 笔记同步到 Obsidian：按笔记本分目录、稳定去重、图片本地化、实时进度。",
+  "author": "nishurong",
+  "authorUrl": "",
+  "isDesktopOnly": false
+}

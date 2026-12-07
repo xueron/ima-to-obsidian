@@ -1,0 +1,159 @@
+/* IMA to Obsidian — 状态栏、设置页、报告弹窗的样式 */
+
+/* ===== 状态栏 ===== */
+.ima-sync-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	max-width: 340px;
+}
+
+.ima-sync-status-icon {
+	display: inline-flex;
+	align-items: center;
+	--icon-size: 14px;
+}
+
+.ima-sync-status-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ima-sync-status.is-active .ima-sync-status-icon svg {
+	animation: ima-sync-spin 1.4s linear infinite;
+}
+
+.ima-sync-status.is-error {
+	color: var(--text-error);
+}
+
+.ima-sync-status.is-done {
+	color: var(--text-success, var(--text-accent));
+}
+
+@keyframes ima-sync-spin {
+	from {
+		transform: rotate(0deg);
+	}
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* ===== 报告弹窗 ===== */
+.ima-sync-report {
+	max-width: 640px;
+}
+
+.ima-sync-report h2 {
+	margin-bottom: 0.5em;
+}
+
+.ima-sync-report-error {
+	color: var(--text-error);
+	word-break: break-word;
+}
+
+.ima-sync-report-warn {
+	color: var(--text-warning, var(--text-muted));
+}
+
+.ima-sync-report-meta {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	margin: 0.4em 0 1em;
+}
+
+.ima-sync-report-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+	gap: 8px;
+	margin: 1em 0;
+}
+
+.ima-sync-stat {
+	padding: 10px 8px;
+	border-radius: var(--radius-m);
+	background: var(--background-secondary);
+	text-align: center;
+	border: 1px solid var(--background-modifier-border);
+}
+
+.ima-sync-stat-value {
+	font-size: 1.4em;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.ima-sync-stat-label {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	margin-top: 2px;
+}
+
+.ima-sync-stat.is-new .ima-sync-stat-value {
+	color: var(--text-success, var(--text-accent));
+}
+
+.ima-sync-stat.is-updated .ima-sync-stat-value {
+	color: var(--text-accent);
+}
+
+.ima-sync-stat.is-failed {
+	border-color: var(--text-error);
+}
+
+.ima-sync-stat.is-failed .ima-sync-stat-value {
+	color: var(--text-error);
+}
+
+.ima-sync-stat.is-warn .ima-sync-stat-value {
+	color: var(--text-warning, var(--text-muted));
+}
+
+.ima-sync-stat.is-image .ima-sync-stat-value {
+	color: var(--text-accent);
+}
+
+.ima-sync-report-list {
+	max-height: 220px;
+	overflow-y: auto;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	padding: 6px;
+	margin-bottom: 1em;
+}
+
+.ima-sync-report-row {
+	padding: 6px 8px;
+	border-radius: var(--radius-s);
+	font-size: var(--font-ui-small);
+}
+
+.ima-sync-report-row + .ima-sync-report-row {
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.ima-sync-report-row.is-failed strong {
+	color: var(--text-error);
+}
+
+.ima-sync-report-folder {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.ima-sync-report-reason {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	margin-top: 2px;
+	word-break: break-word;
+}
+
+/* ===== 设置页 ===== */
+.ima-sync-settings .ima-sync-hint {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	margin: 0.4em 0 1em;
+}

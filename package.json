@@ -1,0 +1,27 @@
+{
+	"name": "ima-to-obsidian",
+	"version": "0.1.0",
+	"description": "Sync IMA notes into Obsidian with per-notebook folders, idempotent naming, local images and live progress.",
+	"main": "main.js",
+	"type": "module",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production",
+		"typecheck": "tsc --noEmit --skipLibCheck",
+		"test": "node esbuild.test.mjs && node --test .test-build/*.test.mjs"
+	},
+	"keywords": [
+		"obsidian",
+		"ima",
+		"sync"
+	],
+	"author": "",
+	"license": "MIT",
+	"devDependencies": {
+		"@types/node": "^22.10.2",
+		"builtin-modules": "^4.0.0",
+		"esbuild": "^0.25.5",
+		"obsidian": "^1.13.1",
+		"typescript": "^5.8.3"
+	}
+}
