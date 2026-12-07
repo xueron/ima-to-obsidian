@@ -23,7 +23,7 @@ if (typeof g.window === 'undefined') {
 	};
 }
 
-const MANIFEST = { id: 'ima-to-obsidian', dir: '.obsidian/plugins/ima-to-obsidian' };
+const MANIFEST = { id: 'ima-notes-sync', dir: '.obsidian/plugins/ima-notes-sync' };
 
 interface Api {
 	onload(): Promise<void>;

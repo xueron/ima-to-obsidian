@@ -1,4 +1,4 @@
-# IMA to Obsidian
+# IMA Notes Sync
 
 把 IMA（腾讯 ima.copilot）的笔记同步进 Obsidian。
 
@@ -41,16 +41,16 @@ pnpm build
 把 `main.js`、`manifest.json`、`styles.css` 三个文件复制到：
 
 ```
-<你的 vault>/.obsidian/plugins/ima-to-obsidian/
+<你的 vault>/.obsidian/plugins/ima-notes-sync/
 ```
 
-然后在 Obsidian 的 **设置 → 第三方插件** 中启用「IMA to Obsidian」。
+然后在 Obsidian 的 **设置 → 第三方插件** 中启用「IMA Notes Sync」。
 
 > Obsidian 的插件列表在启动时读取，装好后需要重启 Obsidian 才能看到。
 
 ### 配置凭据
 
-在 **设置 → IMA to Obsidian** 中填入：
+在 **设置 → IMA Notes Sync** 中填入：
 
 | 字段 | 说明 |
 | --- | --- |
@@ -111,9 +111,9 @@ ima_synced_at: 2026-12-07T10:02:11.000Z
 | --- | --- |
 | 左侧功能区的同步图标 | 立即同步 |
 | 状态栏「IMA …」 | 点击查看上次同步报告 |
-| 命令：IMA to Obsidian: 立即同步 | 立即同步 |
-| 命令：IMA to Obsidian: 取消同步 | 中断当前同步（已完成的保留） |
-| 命令：IMA to Obsidian: 查看上次同步报告 | 重开报告弹窗 |
+| 命令：IMA Notes Sync: 立即同步 | 立即同步 |
+| 命令：IMA Notes Sync: 取消同步 | 中断当前同步（已完成的保留） |
+| 命令：IMA Notes Sync: 查看上次同步报告 | 重开报告弹窗 |
 
 ## 关于限频
 

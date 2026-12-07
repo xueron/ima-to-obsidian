@@ -1,5 +1,5 @@
 {
-	"name": "ima-to-obsidian",
+	"name": "ima-notes-sync",
 	"version": "0.1.0",
 	"description": "Sync IMA notes into Obsidian with per-notebook folders, idempotent naming, local images and live progress.",
 	"main": "main.js",

@@ -168,10 +168,10 @@ rm sync-state.json
 
 ```bash
 # 插件版本
-cat .obsidian/plugins/ima-to-obsidian/manifest.json | grep version
+cat .obsidian/plugins/ima-notes-sync/manifest.json | grep version
 
 # 同步状态摘要（不要贴全文，可能含大量 note_id）
-node -e "const s=require('./.obsidian/plugins/ima-to-obsidian/sync-state.json');console.log('记录数',Object.keys(s).length)"
+node -e "const s=require('./.obsidian/plugins/ima-notes-sync/sync-state.json');console.log('记录数',Object.keys(s).length)"
 
 # Obsidian 版本
 # 设置 → 关于
