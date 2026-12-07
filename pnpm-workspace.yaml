@@ -1,2 +1,7 @@
+# pnpm 12 起用 allowBuilds（映射形式），并保留了 onlyBuiltDependencies 以兼容 pnpm 9/10。
+# esbuild 需要执行安装脚本才会生成二进制，不加这两项 pnpm 会以 ERR_PNPM_IGNORED_BUILDS 失败。
+allowBuilds:
+  esbuild: true
+
 onlyBuiltDependencies:
   - esbuild
